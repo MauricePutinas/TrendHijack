@@ -1,0 +1,197 @@
+// TrendHijack Radar – Prisma Schema (SQLite)
+// Hinweis: SQLite kennt keine nativen Enums/Arrays. Aufzaehlungen werden als
+// String gespeichert und in der App via Zod/TypeScript-Unions validiert.
+// Arrays/Objekte werden als JSON-Strings gespeichert (siehe lib/json.ts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      String   @default("user") // "user" | "admin"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  niches        NicheProfile[]
+  trends        Trend[]
+  translations  TrendTranslation[]
+  campaigns     Campaign[]
+  calendarItems CalendarItem[]
+  exportLogs    ExportLog[]
+  subscription  Subscription?
+}
+
+model Subscription {
+  id                  String    @id @default(cuid())
+  userId              String    @unique
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan                String    @default("free") // free | starter | pro | agency
+  status              String    @default("active") // active | cancelled | expired | on_trial | paused
+  lemonSubscriptionId String?
+  lemonCustomerId     String?
+  lemonVariantId      String?
+  currentPeriodEnd    DateTime?
+  translationsUsed    Int       @default(0)
+  translationsLimit   Int       @default(3)
+  periodResetAt       DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+model NicheProfile {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  slug       String
+  audience   String // Zielgruppe
+  offer      String // Angebot
+  tone       String // Tonalitaet
+  noGoTopics String   @default("[]") // JSON-Array von No-Go-Themen
+  platforms  String   @default("[]") // JSON-Array bevorzugter Plattformen
+  ctaStyle   String   @default("")
+  isBusiness Boolean  @default(false) // B2B-tauglich?
+  isLocal    Boolean  @default(false) // lokale Firma?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  translations TrendTranslation[]
+  campaigns    Campaign[]
+
+  @@unique([userId, slug])
+}
+
+model Trend {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  title       String // Trend-Name
+  description String // Trend-Beschreibung
+  origin      String // TikTok|Instagram|X|LinkedIn|YouTube|Snapchat|News|Meme|Audio|Diskussion
+  exampleText String   @default("") // Beispieltext oder Link als reiner Text
+  mood        String   @default("informativ") // lustig|kontrovers|informativ|emotional|provokant
+  riskLevel   String   @default("niedrig") // niedrig|mittel|hoch
+  audience    String   @default("") // Zielgruppe
+  niche       String   @default("") // eigene Nische (Freitext)
+  source      String   @default("manual") // manual | demo | tiktok | instagram | x | linkedin
+  isDemo      Boolean  @default(false)
+  tags        String   @default("[]") // JSON-Array
+  popularity  Int      @default(50) // 0-100 (Radar-Reichweite)
+  velocity    Int      @default(50) // 0-100 (Momentum / Geschwindigkeit)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  translations TrendTranslation[]
+  campaigns    Campaign[]
+}
+
+model TrendTranslation {
+  id              String   @id @default(cuid())
+  userId          String?
+  user            User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  trendId         String
+  trend           Trend    @relation(fields: [trendId], references: [id], onDelete: Cascade)
+  nicheProfileId  String?
+  nicheProfile    NicheProfile? @relation(fields: [nicheProfileId], references: [id], onDelete: SetNull)
+  nicheName       String // Snapshot des Nischennamens
+  brandFitScore   Int      @default(50)
+  riskLevel       String   @default("niedrig")
+  warnings        String   @default("[]") // JSON-Array von Warnhinweisen
+  safeAlternative String   @default("")
+  summary         String   @default("")
+  platformContent String   @default("{}") // JSON-Objekt: pro Plattform adaptierter Content
+  createdAt       DateTime @default(now())
+
+  ideas ContentIdea[]
+}
+
+model ContentIdea {
+  id             String   @id @default(cuid())
+  translationId  String?
+  translation    TrendTranslation? @relation(fields: [translationId], references: [id], onDelete: Cascade)
+  trendId        String?
+  title          String
+  platform       String // empfohlene Plattform
+  hook           String
+  description    String
+  caption        String   @default("")
+  hashtags       String   @default("[]") // JSON-Array
+  format         String   @default("") // Trend-Format (z.B. "POV", "Hot Take")
+  effort         String   @default("mittel") // niedrig|mittel|hoch
+  viralPotential Int      @default(50) // 0-100
+  brandFitScore  Int      @default(50) // 0-100
+  riskNote       String   @default("")
+  status         String   @default("idee") // idee|entwurf|geplant|veroeffentlicht
+  createdAt      DateTime @default(now())
+}
+
+model Campaign {
+  id             String   @id @default(cuid())
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  trendId        String?
+  trend          Trend?   @relation(fields: [trendId], references: [id], onDelete: SetNull)
+  nicheProfileId String?
+  nicheProfile   NicheProfile? @relation(fields: [nicheProfileId], references: [id], onDelete: SetNull)
+  title          String
+  nicheName      String   @default("")
+  goal           String   @default("")
+  status         String   @default("entwurf") // entwurf|aktiv|abgeschlossen
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  items CampaignItem[]
+}
+
+model CampaignItem {
+  id          String    @id @default(cuid())
+  campaignId  String
+  campaign    Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  day         Int // 1-7
+  platform    String
+  type        String // Teaser|Meinung|Reel|Story|LinkedIn|CaseStudy|CTA
+  hook        String    @default("")
+  content     String    @default("")
+  caption     String    @default("")
+  cta         String    @default("")
+  status      String    @default("idee") // idee|entwurf|geplant|veroeffentlicht
+  scheduledAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model CalendarItem {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  title       String
+  platform    String   @default("")
+  contentType String   @default("custom") // idea|campaign|custom
+  refId       String? // ID einer ContentIdea oder eines CampaignItem
+  campaignId  String?
+  hook        String   @default("")
+  caption     String   @default("")
+  notes       String   @default("")
+  status      String   @default("idee") // idee|entwurf|geplant|veroeffentlicht
+  date        DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ExportLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type      String // markdown | csv | json | agency
+  entity    String // trend | campaign | ideas | report
+  entityId  String?
+  filename  String
+  createdAt DateTime @default(now())
+}
