@@ -18,6 +18,10 @@ Plattform-Versionen und komplette 7-Tage-Kampagnen – maßgeschneidert.
 
 **TikTok · Instagram Reels · LinkedIn · X/Twitter · YouTube Shorts · Snapchat**
 
+<br/>
+
+![TrendHijack Radar – Walkthrough](.github/assets/demo.gif)
+
 </div>
 
 ---
@@ -80,6 +84,30 @@ Speichere mehrere Profile (KI-Automatisierung, Webdesign, Fitness, Handwerk, Imm
 
 ### 🛠️ Adminbereich
 Nutzerliste, Pläne manuell setzen, Nutzung zurücksetzen, Demo-Trends anlegen/löschen, Systemstatus (Provider, Dienste).
+
+---
+
+## 📸 Screenshots
+
+### Landingpage & Dashboard
+
+| Landingpage | Dashboard mit Trend-Radar |
+| :--: | :--: |
+| ![Landingpage](.github/assets/01-landing.png) | ![Dashboard](.github/assets/02-dashboard.png) |
+
+### 🪄 Trend-Übersetzer — aus **einem** Trend werden 20 Ideen + alle Plattform-Versionen
+
+![Trend-Übersetzer](.github/assets/03-translator.png)
+
+### 📅 7-Tage-Kampagne (Teaser → CTA)
+
+![7-Tage-Kampagne](.github/assets/04-campaign.png)
+
+### Content-Kalender · Trends & Radar · Abo & Nutzung
+
+| Content-Kalender | Trends & Radar | Abo & Nutzung |
+| :--: | :--: | :--: |
+| ![Kalender](.github/assets/06-calendar.png) | ![Trends](.github/assets/05-trends-radar.png) | ![Billing](.github/assets/07-billing.png) |
 
 ---
 
